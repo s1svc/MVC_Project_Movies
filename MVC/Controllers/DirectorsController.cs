@@ -1,4 +1,5 @@
 #nullable disable
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CORE.Services;
@@ -8,6 +9,7 @@ using APP.Models;
 
 namespace MVC.Controllers
 {
+    [Authorize]
     public class DirectorsController : Controller
     {
         // Service injections:
@@ -52,6 +54,7 @@ namespace MVC.Controllers
         }
 
         // GET: Directors
+        [AllowAnonymous]
         public IActionResult Index()
         {
             // Get collection service logic:
@@ -68,6 +71,7 @@ namespace MVC.Controllers
         }
 
         // GET: Directors/Create
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             SetViewData(); // set ViewData dictionary to carry extra data other than the model to the view
@@ -76,6 +80,7 @@ namespace MVC.Controllers
 
         // POST: Directors/Create
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create(DirectorRequest director)
         {
             if (ModelState.IsValid) // check data annotation validation errors in the request
@@ -94,6 +99,7 @@ namespace MVC.Controllers
         }
 
         // GET: Directors/Edit/5
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id)
         {
             // Get item to edit service logic:
@@ -104,6 +110,7 @@ namespace MVC.Controllers
 
         // POST: Directors/Edit
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(DirectorRequest director)
         {
             if (ModelState.IsValid) // check data annotation validation errors in the request
@@ -122,6 +129,7 @@ namespace MVC.Controllers
         }
 
         // GET: Directors/Delete/5
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             // Get item to delete service logic:
@@ -131,6 +139,7 @@ namespace MVC.Controllers
 
         // POST: Directors/Delete
         [HttpPost, ValidateAntiForgeryToken, ActionName("Delete")]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             // Delete item service logic:

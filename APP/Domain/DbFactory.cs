@@ -30,11 +30,20 @@ namespace APP.Domain
             db.Genres.RemoveRange(genres);
             var directors = db.Directors.ToList();
             db.Directors.RemoveRange(directors);
+            var userRoles = db.UserRoles.ToList();
+            db.UserRoles.RemoveRange(userRoles);
+            var roles = db.Roles.ToList();
+            db.Roles.RemoveRange(roles);
+            var users = db.Users.ToList();
+            db.Users.RemoveRange(users);
 
             db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='MovieGenres'");
             db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='Movies'");
             db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='Genres'");
             db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='Directors'");
+            db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='UserRoles'");
+            db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='Roles'");
+            db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='Users'");
 
             var genreList = new List<Genre> {
                 new Genre { Name = "Action" },
@@ -116,6 +125,29 @@ namespace APP.Domain
                         TotalRevenue = 374600000,
                         GenreIds = new List<int> { 1, 2, 3, 6 }
                     }
+                }
+            });
+            db.SaveChanges();
+            db.Roles.Add(new Role { Name = "Admin" });
+            db.Roles.Add(new Role { Name = "User" });
+            db.SaveChanges();
+
+            db.Users.Add(new User
+            {
+                UserName = "admin",
+                Password = "admin",
+                UserRoles = new List<UserRole>
+                {
+                    new UserRole { RoleId = db.Roles.Single(r => r.Name == "Admin").Id }
+                }
+            });
+            db.Users.Add(new User
+            {
+                UserName = "user",
+                Password = "user",
+                UserRoles = new List<UserRole>
+                {
+                    new UserRole { RoleId = db.Roles.Single(r => r.Name == "User").Id }
                 }
             });
             db.SaveChanges();

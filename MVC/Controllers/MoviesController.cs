@@ -1,4 +1,5 @@
 #nullable disable
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CORE.Services;
@@ -34,6 +35,7 @@ namespace MVC.Controllers
             TempData[key] = message;
         }
 
+        [Authorize]
         public IActionResult Index(string sortBy)
         {
             var list = _movieService.List();
@@ -53,12 +55,14 @@ namespace MVC.Controllers
             return View(list);
         }
 
+        [Authorize]
         public IActionResult Details(int id)
         {
             var item = _movieService.Single(id);
             return View(item);
         }
 
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             SetViewData();
@@ -66,6 +70,7 @@ namespace MVC.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create(MovieRequest movie)
         {
             if (ModelState.IsValid)
@@ -82,6 +87,7 @@ namespace MVC.Controllers
             return View(movie);
         }
 
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id)
         {
             var item = _movieService.Edit(id);
@@ -90,6 +96,7 @@ namespace MVC.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(MovieRequest movie)
         {
             if (ModelState.IsValid)
@@ -106,6 +113,7 @@ namespace MVC.Controllers
             return View(movie);
         }
 
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             var item = _movieService.Single(id);
@@ -113,6 +121,7 @@ namespace MVC.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, ActionName("Delete")]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             var response = _movieService.Remove(id);

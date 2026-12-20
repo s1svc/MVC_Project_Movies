@@ -3,6 +3,10 @@ using APP.Models;
 using APP.Services;
 using CORE.Services;
 using Microsoft.EntityFrameworkCore;
+using APP.Authentication.Services;
+using CORE.Authentication.Services;
+using CORE.Session.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +18,27 @@ builder.Services.AddDbContext<DbContext, Db>(
 builder.Services.AddScoped<IService<MovieRequest, MovieResponse>, MovieService>();
 builder.Services.AddScoped<IService<GenreRequest, GenreResponse>, GenreService>();
 builder.Services.AddScoped<IService<DirectorRequest, DirectorResponse>, DirectorService>();
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<ICookieAuthService, CookieAuthService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login";
+        options.AccessDeniedPath = "/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+        options.SlidingExpiration = true;
+    });
+
+// Session
+builder.Services.AddSession(config =>
+{
+    config.IdleTimeout = TimeSpan.FromMinutes(30);
+});
+builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<MovieSessionService>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -33,7 +58,12 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
+
 app.UseAuthorization();
+
+// Session
+app.UseSession();
 
 app.MapControllerRoute(
     name: "default",

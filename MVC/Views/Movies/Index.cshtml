@@ -41,7 +41,10 @@
                         <label class="input-group-text" for="sortBy">Sort by</label>
                         <select id="sortBy" name="sortBy" class="form-select w-auto" asp-items="ViewBag.SortBy" onchange="this.form.submit();"></select>
                     </div>
-                    <a asp-action="Create">Create</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Create">Create</a>
+                    }
                 </div>
             </div>
             <table class="table table-striped table-hover">
@@ -84,9 +87,19 @@
 					            @Html.Raw(item.GenreNamesR)
 					        </td>
 					        <td class="text-end w-25">
-						        <a asp-action="Details" asp-route-id="@item.Id">Details</a>&nbsp;|&nbsp;
-						        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>&nbsp;|&nbsp;
-						        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+						        @if (User.Identity.IsAuthenticated)
+						        {
+						            <a asp-action="Add" asp-controller="MovieSession" asp-route-movieId="@item.Id">Add to Temp Movies</a>
+						            @:&nbsp;|&nbsp;
+						            <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+						            if (User.IsInRole("Admin"))
+						            {
+						                @:&nbsp;|&nbsp;
+						                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+						                @:&nbsp;|&nbsp;
+						                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+						            }
+						        }
 					        </td>
 				        </tr>
 		            }

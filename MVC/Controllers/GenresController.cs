@@ -1,4 +1,5 @@
 #nullable disable
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CORE.Services;
@@ -8,6 +9,7 @@ using APP.Models;
 
 namespace MVC.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class GenresController : Controller
     {
         // Service injections:

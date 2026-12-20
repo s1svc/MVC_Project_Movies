@@ -1,0 +1,65 @@
+﻿@model IEnumerable<MovieSessionResponse>
+
+@{
+    ViewBag.Title = "Temporary Movies";
+}
+<h1>@ViewBag.Title</h1>
+
+@if (TempData["Message"] is not null)
+{
+    <p class="bg-warning text-dark">
+        @TempData["Message"]
+    </p>
+}
+@if (Model.Any())
+{
+    <table class="table">
+        <tr>
+            <td colspan="3">
+                <a asp-action="Clear">Clear Temp Movies</a>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.MovieName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TotalRevenueText)
+            </th>
+            <th></th>
+        </tr>
+        @for (int i = 0; i < Model.Count(); i++)
+        {
+            // All items except the last one, which is the revenue summary.
+            if (i < Model.Count() - 1)
+            {
+                var item = Model.ElementAt(i);
+                <tr>
+                    <td>
+                        @item.MovieName
+                    </td>
+                    <td>
+                        @item.TotalRevenueText
+                    </td>
+                    <td>
+                        <a asp-action="Remove" asp-route-movieId="@item.MovieId">
+                            Remove from Temp Movies
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        @{
+            var lastItem = Model.Last();
+            <tr>
+                <td colspan="3" class="bg-black text-white">
+                    @Html.Raw(lastItem.TotalRevenueText)
+                </td>
+            </tr>
+        }
+    </table>
+}
+else
+{
+    <p class="bg-success text-white">No temporary movies.</p>
+}
